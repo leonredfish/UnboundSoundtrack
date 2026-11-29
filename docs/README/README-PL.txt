@@ -15,6 +15,10 @@ CO ROBI
     Jeśli link prowadzi do teledysku, program bierze tę samą piosenkę z YT Music — bez wstawek i scenek z klipu.
   - Spotify: link do piosenki, albumu lub playlisty (do 100 piosenek na link; większa playlista — jako plik .csv z exportify.app).
     Ze Spotify brana jest tylko lista — same piosenki pobierają się z YT Music.
+  - NetEase Cloud Music (网易云音乐): link do piosenki, albumu lub playlisty, pobierany na TWOIM koncie
+    (zeskanuj kod QR aplikacją w telefonie albo wklej cookie). Jakość taka, na jaką pozwala konto (bezstratna,
+    Hi-Res albo master). Bez logowania utwory VIP przychodzą tylko jako 128k. Cookie zostaje na tym komputerze
+    (data\ne.json).
   - Edytor piosenki: zoom fali, GO i meta z dokładnością 0,1 s (strzałki), płynne narastanie przed GO, własne wyciszenie na mecie.
   - Dla każdej piosenki: start wyścigu (17 s przerywnika + 3,45 s odliczania, na GO wchodzi drop) i fragment na metę.
   - HIGH / LOW na karcie — jak często gra utwór (gra najpierw bierze HIGH).

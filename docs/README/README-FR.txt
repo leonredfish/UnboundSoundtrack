@@ -15,6 +15,10 @@ CE QU'IL FAIT
     Si le lien est un clip, le programme prend la même chanson sur YT Music — sans les intros ni les sketchs du clip.
   - Spotify : lien d'une chanson, d'un album ou d'une playlist (jusqu'à 100 chansons par lien ; une playlist plus grande en fichier .csv via exportify.app).
     Seule la liste vient de Spotify — les chansons elles-mêmes sont téléchargées depuis YT Music.
+  - NetEase Cloud Music (网易云音乐) : lien d’une chanson, d’un album ou d’une playlist, téléchargé avec TON PROPRE compte
+    (scanne un code QR avec l’app du téléphone ou colle un cookie). La qualité est celle que le compte permet
+    (sans perte, Hi-Res ou master). Sans connexion, les titres VIP arrivent seulement en 128k. Le cookie reste
+    sur cet ordinateur (data\ne.json).
   - Éditeur de chanson : zoom sur la forme d'onde, GO et l'arrivée au 0,1 s près (flèches), montée en douceur avant le GO, ton propre fondu à l'arrivée.
   - Pour chaque chanson, règle le départ (17 s de cinématique + 3,45 s de compte à rebours, le drop tombe sur le GO)
     et le passage d'arrivée.

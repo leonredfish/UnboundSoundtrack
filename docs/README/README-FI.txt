@@ -15,6 +15,10 @@ MITÄ SE TEKEE
     Jos linkki on musiikkivideo, ohjelma ottaa saman biisin YT Musicista — ilman videon introja ja sketsejä.
   - Spotify: linkki biisiin, albumiin tai soittolistaan (enintään 100 biisiä linkkiä kohden; isompi soittolista .csv-tiedostona exportify.appista).
     Spotifysta tulee vain lista — itse biisit ladataan YT Musicista.
+  - NetEase Cloud Music (网易云音乐): linkki biisiin, albumiin tai soittolistaan, ladataan OMASTA tilistä
+    (skannaa QR-koodi puhelimen sovelluksella tai liitä eväste). Laatu on se, mihin tili pystyy (häviötön,
+    Hi-Res tai master). Ilman kirjautumista VIP-biisit tulevat vain 128k-laadulla. Eväste pysyy tällä koneella
+    (data\ne.json).
   - Biisieditori: zoomaa aaltomuotoa, aseta GO ja maali 0,1 s tarkkuudella (nuolinäppäimet), pehmeä nousu ennen GO:ta, oma häivytys maalissa.
   - Jokaiselle biisille kisan lähtö (17 s välivideo + 3,45 s lähtölaskenta, drop iskee kohdassa GO) ja maalin pätkä.
   - HIGH / LOW kortissa — kuinka usein kappale soi (peli valitsee ensin HIGH).

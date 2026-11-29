@@ -15,6 +15,10 @@ QUÉ HACE
     Si el enlace es un videoclip, el programa toma la misma canción de YT Music — sin las intros ni los sketches del vídeo.
   - Spotify: el enlace de una canción, álbum o playlist (hasta 100 canciones por enlace; una playlist más grande, como archivo .csv de exportify.app).
     De Spotify solo se toma la lista — las canciones se descargan de YT Music.
+  - NetEase Cloud Music (网易云音乐): enlace de una canción, un álbum o una lista, descargado con TU PROPIA cuenta
+    (escanea un código QR con la app del móvil o pega una cookie). La calidad es la que permita la cuenta
+    (sin pérdidas, Hi-Res o máster). Sin sesión, las canciones VIP llegan solo en 128k. La cookie se queda en este
+    equipo (data\ne.json).
   - Editor de canción: zoom en la onda, GO y la meta con precisión de 0,1 s (flechas), entrada suave antes del GO, tu propio fundido en la meta.
   - Para cada canción ajusta la salida (17 s de cinemática + 3,45 s de cuenta atrás, el drop entra en el GO)
     y el fragmento de la meta.
