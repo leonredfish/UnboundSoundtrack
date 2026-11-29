@@ -6,6 +6,7 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - Add your songs (mp3, flac, wav, ogg, m4a) as **new tracks** with your own title and cover — the game's tracks stay.
 - Songs from **YouTube / YT Music**: a link to a song, a playlist or an album, many links at once or a .txt list (via yt-dlp).
 - From **Spotify**: a link to a song, an album or a playlist (up to 100 songs), or a .csv from exportify.app — only the list comes from Spotify, the songs are found and downloaded from YT Music.
+- From **NetEase Cloud Music** (网易云音乐): a link to a song, an album or a playlist — the songs are downloaded from NetEase with **your own account** (sign in by scanning a QR code with the phone app, or by pasting a cookie), so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the master, picked in the window. Without sign-in, VIP tracks come back only as 128k — free tracks still download normally. The sign-in cookie stays on this computer (`data\ne.json`).
 - For each song: the **race start** (17 s cutscene + 3.45 s countdown, the drop hits at GO) with a smooth fade-in, and the **finish** piece with your own fade-out. Zoom and 0.1 s precision.
 - Turn tracks on/off separately for **races**, the **city** and the **garage**; profiles; HIGH / LOW; 30-second previews.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
@@ -23,13 +24,13 @@ Frosty Toolsuite libraries, encodes your songs with the EA audio encoder and wri
 
 | Folder | What |
 |---|---|
-| `src/` | the program (C#) — server, game reading, audio cutting, BC7 cover encoder, sound bank writer, mod writer, YouTube / YT Music (`Yt.cs`) |
+| `src/` | the program (C#) — server, game reading, audio cutting, BC7 cover encoder, sound bank writer, mod writer, YouTube / YT Music (`Yt.cs`), Spotify (`Spotify.cs`), NetEase Cloud Music (`Ne.cs`) |
 | `web/` | the window: HTML/JS/CSS, texts in 14 languages |
 | `res/` | icon |
 | `docs/` | README (14 languages) and THIRD-PARTY (shipped in the zip) |
 
 Internet use: the ▶ previews (`api.deezer.com`, the audio streams from Deezer / iTunes) and, only when you add songs by a link,
-YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it). Nothing about the user is sent anywhere.
+YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it). NetEase Cloud Music talks only to NetEase, and only when you use that button — with a cookie you paste once; it stays on this computer (`data\ne.json`). Nothing about the user is sent anywhere.
 
 ## Build
 
@@ -64,6 +65,12 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 
 ## Changelog
 
+- **Fork**
+  - NetEase Cloud Music (网易云音乐): a playlist, album or song link, downloaded with your own account (QR code or a pasted cookie),
+    at whatever quality the account allows — lossless, Hi-Res or master (`src/Ne.cs`).
+  - A **Free space** button: the encoder output and the decoded audio the build keeps can be freed; the window imports the songs back on request.
+  - The program window reads the songs and their art from the Music folder, so it still works with the working files freed.
+  - The window no longer loads extensions from your Edge account (no sync, no extensions).
 - **1.0.5**
   - Fixed: a long `nfsunbound.key` (16 416 bytes = Key1 16 + Key2 16 + Key3 16384) went whole into AES → `CryptographicException` in `LoadInitfs`.
     Now the first 16 bytes are used, as Frosty does (`Worker.Load`); shorter than 16 bytes → the `noKey` message. Reported by mazidpvt93.

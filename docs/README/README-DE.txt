@@ -15,6 +15,10 @@ WAS ES MACHT
     Ist der Link ein Musikvideo, nimmt das Programm denselben Song von YT Music — ohne Intros und Szenen aus dem Video.
   - Spotify: Link zu Song, Album oder Playlist (bis zu 100 Songs pro Link; größere Playlists als .csv-Datei von exportify.app).
     Von Spotify kommt nur die Liste — die Songs selbst werden von YT Music geladen.
+  - NetEase Cloud Music (网易云音乐): Link zu einem Song, Album oder einer Playlist, geladen mit DEINEM EIGENEN Konto
+    (QR-Code mit der Handy-App scannen oder ein Cookie einfügen). Die Qualität ist, was das Konto erlaubt
+    (verlustfrei, Hi-Res oder Master). Ohne Anmeldung kommen VIP-Songs nur als 128k. Das Anmelde-Cookie bleibt
+    auf diesem Rechner (data\ne.json).
   - Song-Editor: Wellenform zoomen, GO und Ziel auf 0,1 s genau setzen (Pfeiltasten), sanftes Einblenden vor GO, eigenes Ausblenden im Ziel.
   - Pro Song den Rennstart (17 s Zwischensequenz + 3,45 s Countdown, bei GO kommt der Drop) und das Zielstück einstellen.
   - HIGH / LOW auf der Karte — wie oft ein Track läuft (das Spiel nimmt zuerst HIGH).

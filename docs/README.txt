@@ -18,6 +18,9 @@ WHAT IT DOES
     If the link is a music video, the program takes the same song from YT Music — without the video's intros and skits.
   - Spotify: a link to a song, an album or a playlist (up to 100 songs per link; a bigger playlist — as a .csv file from exportify.app).
     Only the list comes from Spotify — the songs themselves are downloaded from YT Music.
+  - NetEase Cloud Music (网易云音乐): a link to a song, an album or a playlist, downloaded with YOUR OWN account
+    (scan a QR code with the phone app, or paste a cookie). The quality is what the account allows (lossless, Hi-Res or
+    master). Without sign-in, VIP tracks come back only as 128k. The sign-in cookie stays on this computer (data\ne.json).
   - Song editor: zoom into the waveform, set GO and the finish to 0.1 s (arrow keys), a smooth fade-in before GO, your own fade-out at the finish.
   - For each song set the race start (17 s cutscene + 3.45 s countdown, the drop hits at GO) and the finish piece.
   - HIGH / LOW on a card — how often a track plays (the game picks HIGH first).
