@@ -65,12 +65,21 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 
 ## Changelog
 
-- **Fork**
-  - NetEase Cloud Music (网易云音乐): a playlist, album or song link, downloaded with your own account (QR code or a pasted cookie),
-    at whatever quality the account allows — lossless, Hi-Res or master (`src/Ne.cs`).
-  - A **Free space** button: the encoder output and the decoded audio the build keeps can be freed; the window imports the songs back on request.
-  - The program window reads the songs and their art from the Music folder, so it still works with the working files freed.
-  - The window no longer loads extensions from your Edge account (no sync, no extensions).
+- **1.0.6**
+  - New: **NetEase Cloud Music** (网易云音乐) — a playlist, album or song link, downloaded with **your own account**
+    (QR code scanned by the phone app, or a pasted cookie; it stays on this computer in `data\ne.json`), at whatever quality
+    the account allows: master, Hi-Res, lossless, 320k or 128k, picked in the window. Every row says up front whether the
+    song can be taken (ok / needs VIP / no rights) and how good the best version is (`src/Ne.cs`, `web/vendor/qrcode.js`).
+    Without sign-in only free tracks download, and VIP ones come back as 128k.
+  - New: **Free space** — the encoder output and the decoded audio that the build keeps under `data\songs` can be freed
+    (`src/Space.cs`) and brought back with “Restore audio”. A song whose audio was freed on purpose is left alone by the
+    window and the build asks for it back, so nothing is imported again by itself.
+  - The window plays and decodes a song straight from the **Music folder**, not from the copy under `data\songs`, and takes
+    the cover from there too — so a song still works with its working files freed. Covers that were freed are no longer lost.
+  - The program window no longer loads extensions from your Edge account (no sync, no extensions): a separate profile was not
+    enough, the account’s extensions kept coming in.
+  - Fixed: a song whose `song.wav` was gone was not imported again (the flag it relied on could be dropped when
+    `settings.json` was rewritten). Now a missing file is the fact that matters.
 - **1.0.5**
   - Fixed: a long `nfsunbound.key` (16 416 bytes = Key1 16 + Key2 16 + Key3 16384) went whole into AES → `CryptographicException` in `LoadInitfs`.
     Now the first 16 bytes are used, as Frosty does (`Worker.Load`); shorter than 16 bytes → the `noKey` message. Reported by mazidpvt93.
