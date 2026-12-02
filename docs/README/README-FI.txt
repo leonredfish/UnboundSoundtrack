@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 Omat biisisi Need for Speed Unboundiin — uusina kappaleina omilla kansikuvilla.
 Ilmainen fanityökalu, tekijät Kitivski + Claude. EI yhteydessä Electronic Artsiin tai Criterion Gamesiin.
 Verkkosivu: https://kotovskivan.github.io/UnboundSoundtrack/
@@ -19,6 +19,8 @@ MITÄ SE TEKEE
     (skannaa QR-koodi puhelimen sovelluksella tai liitä eväste). Laatu on se, mihin tili pystyy (häviötön,
     Hi-Res tai master). Ilman kirjautumista VIP-biisit tulevat vain 128k-laadulla. Eväste pysyy tällä koneella
     (data\ne.json).
+  - Modin ulkoasu: oma nimi, tekijä, linkki, versio ja kuvaus, kansi (128x128) ja enintään neljä
+    kuvakaappausta — Frosty Mod Manager näyttää ne modin vieressä, ja .fbmod nimetään nimen mukaan.
   - Biisieditori: zoomaa aaltomuotoa, aseta GO ja maali 0,1 s tarkkuudella (nuolinäppäimet), pehmeä nousu ennen GO:ta, oma häivytys maalissa.
   - Jokaiselle biisille kisan lähtö (17 s välivideo + 3,45 s lähtölaskenta, drop iskee kohdassa GO) ja maalin pätkä.
   - HIGH / LOW kortissa — kuinka usein kappale soi (peli valitsee ensin HIGH).

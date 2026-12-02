@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 Need for Speed Unbound oyununda kendi şarkıların — kendi kapaklarınla, yeni parçalar olarak.
 Kitivski + Claude tarafından yapılmış ücretsiz bir hayran aracı. Electronic Arts veya Criterion Games ile bağlantılı DEĞİLDİR.
 Web sitesi: https://kotovskivan.github.io/UnboundSoundtrack/
@@ -19,6 +19,8 @@ NE YAPAR
     (telefondaki uygulamayla QR kodu tara ya da cookie yapıştır). Kalite hesabın izin verdiği kadar (kayıpsız,
     Hi-Res veya master). Giriş yapılmazsa VIP şarkılar yalnızca 128k gelir. Cookie bu bilgisayarda kalır
     (data\ne.json).
+  - Mod görünümü: kendi başlığın, yazarın, bağlantın, sürümün ve açıklaman, bir kapak (128x128) ve en fazla dört
+    ekran görüntüsü — Frosty Mod Manager bunları modun yanında gösterir, .fbmod dosyası da başlığın adını alır.
   - Şarkı editörü: dalga formunu yakınlaştır, GO ve bitişi 0,1 sn hassasiyetle ayarla (ok tuşları), GO'dan önce yumuşak giriş, bitişte kendi kısılman.
   - Her şarkı için yarış başlangıcını (17 sn ara sahne + 3,45 sn geri sayım, drop tam GO'da gelir) ve bitiş bölümünü ayarla.
   - Karttaki HIGH / LOW — parçanın ne sıklıkla çaldığı (oyun önce HIGH olanları seçer).

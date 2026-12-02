@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 Your own songs in Need for Speed Unbound — as new tracks with your own covers.
 Free fan-made tool by Kitivski + Claude. NOT affiliated with Electronic Arts or Criterion Games.
 Website: https://kotovskivan.github.io/UnboundSoundtrack/
@@ -21,6 +21,8 @@ WHAT IT DOES
   - NetEase Cloud Music (网易云音乐): a link to a song, an album or a playlist, downloaded with YOUR OWN account
     (scan a QR code with the phone app, or paste a cookie). The quality is what the account allows (lossless, Hi-Res or
     master). Without sign-in, VIP tracks come back only as 128k. The sign-in cookie stays on this computer (data\ne.json).
+  - Mod presentation: your own title, author, link, version and description, a cover (128x128) and up to four
+    screenshots — Frosty Mod Manager shows them next to the mod, and the .fbmod is named after the title.
   - Song editor: zoom into the waveform, set GO and the finish to 0.1 s (arrow keys), a smooth fade-in before GO, your own fade-out at the finish.
   - For each song set the race start (17 s cutscene + 3.45 s countdown, the drop hits at GO) and the finish piece.
   - HIGH / LOW on a card — how often a track plays (the game picks HIGH first).

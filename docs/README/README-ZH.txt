@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 把你自己的歌曲放进 Need for Speed Unbound —— 作为新曲目，配上你自己的封面。
 由 Kitivski + Claude 制作的免费粉丝工具。与 Electronic Arts 或 Criterion Games 没有任何关系。
 网站：https://kotovskivan.github.io/UnboundSoundtrack/
@@ -18,6 +18,8 @@
   - 网易云音乐：单曲、专辑或播放列表的链接，用你自己的账号下载
     （手机 App 扫码登录，或粘贴 Cookie）。音质取决于账号权限（无损、Hi-Res 或母带）。
     未登录时会员歌曲只能拿到 128k。登录 Cookie 只保存在本机（data\ne.json）。
+  - Mod 外观：自定义标题、作者、链接、版本号和描述，自己的封面（128x128）和最多 4 张描述图 ——
+    Frosty Mod Manager 会在模组旁边显示它们，.fbmod 的文件名也跟随标题。
   - 歌曲编辑器：放大波形，GO 和终点精确到 0.1 秒（方向键），GO 前平滑渐强，终点淡出可自定。
   - 为每首歌设置比赛起步（17 秒过场动画 + 3.45 秒倒计时，Drop 正好落在 GO）和终点片段。
   - 卡片上的 HIGH / LOW —— 曲目的播放频率（游戏优先选择 HIGH）。

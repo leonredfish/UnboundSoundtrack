@@ -7,6 +7,7 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - Songs from **YouTube / YT Music**: a link to a song, a playlist or an album, many links at once or a .txt list (via yt-dlp).
 - From **Spotify**: a link to a song, an album or a playlist (up to 100 songs), or a .csv from exportify.app — only the list comes from Spotify, the songs are found and downloaded from YT Music.
 - From **NetEase Cloud Music** (网易云音乐): a link to a song, an album or a playlist — the songs are downloaded from NetEase with **your own account** (sign in by scanning a QR code with the phone app, or by pasting a cookie), so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the master, picked in the window. Without sign-in, VIP tracks come back only as 128k — free tracks still download normally. The sign-in cookie stays on this computer (`data\ne.json`).
+- **Mod presentation**: your own title, author, link, version and description in the mod, a cover (128×128) and up to four screenshots — Frosty Mod Manager shows all of it next to the mod, and the `.fbmod` is named after the title.
 - For each song: the **race start** (17 s cutscene + 3.45 s countdown, the drop hits at GO) with a smooth fade-in, and the **finish** piece with your own fade-out. Zoom and 0.1 s precision.
 - Turn tracks on/off separately for **races**, the **city** and the **garage**; profiles; HIGH / LOW; 30-second previews.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
@@ -65,6 +66,20 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 
 ## Changelog
 
+- **1.0.7**
+  - New: **Mod presentation** (left menu, next to *Build mod*) — the mod's own title, author, link, version and description,
+    a cover (128×128) and up to four screenshots. Everything is cropped and scaled in the window, the build writes it into
+    the `.fbmod` (`ModSettings`), and Frosty Mod Manager shows it in the mod's panel. The description can stay automatic
+    (it follows the songs) or be your own; a signature line is appended unless you turn it off.
+  - The `.fbmod` is now named after the title, and the old file is removed when the name changes, so Mod Manager does not
+    list the same music twice. The “Mod ready” prompt names the title Mod Manager will show and the file it wrote.
+  - Fixed: the description could silently fall back to the automatic text — the flag depended on an input event that did not
+    always fire, and the typed text was then overwritten in `settings.json`. The window now saves what is in the field, the
+    program refuses a custom description without text, and every save is logged.
+  - Fixed: Frosty writes the mod header one character per byte, so anything non-ASCII came out as mojibake (“—” became “¡ª”).
+    Title, author, link, version and description are folded to ASCII on the way in: Cyrillic is transliterated, other scripts
+    and emoji become “?”, and the window says so.
+  - The Mod presentation texts and the “free space” texts exist in all 14 languages.
 - **1.0.6**
   - New: **NetEase Cloud Music** (网易云音乐) — a playlist, album or song link, downloaded with **your own account**
     (QR code scanned by the phone app, or a pasted cookie; it stays on this computer in `data\ne.json`), at whatever quality

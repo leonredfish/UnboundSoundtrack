@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 Tus propias canciones en Need for Speed Unbound — como pistas nuevas, con tus propias portadas.
 Herramienta gratuita hecha por fans: Kitivski + Claude. SIN relación con Electronic Arts ni Criterion Games.
 Sitio web: https://kotovskivan.github.io/UnboundSoundtrack/
@@ -19,6 +19,8 @@ QUÉ HACE
     (escanea un código QR con la app del móvil o pega una cookie). La calidad es la que permita la cuenta
     (sin pérdidas, Hi-Res o máster). Sin sesión, las canciones VIP llegan solo en 128k. La cookie se queda en este
     equipo (data\ne.json).
+  - Aspecto del mod: tu título, autor, enlace, versión y descripción, una portada (128x128) y hasta cuatro
+    capturas — el Frosty Mod Manager lo muestra junto al mod, y el archivo .fbmod lleva el nombre del título.
   - Editor de canción: zoom en la onda, GO y la meta con precisión de 0,1 s (flechas), entrada suave antes del GO, tu propio fundido en la meta.
   - Para cada canción ajusta la salida (17 s de cinemática + 3,45 s de cuenta atrás, el drop entra en el GO)
     y el fragmento de la meta.

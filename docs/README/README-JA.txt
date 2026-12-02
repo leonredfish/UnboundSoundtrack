@@ -1,4 +1,4 @@
-﻿UNBOUND SOUNDTRACK  v1.0.6
+﻿UNBOUND SOUNDTRACK  v1.0.7
 Need for Speed Unbound に自分の曲を — 自分のジャケット付きの新しい曲として。
 Kitivski + Claude による無料のファンメイドツールです。Electronic Arts および Criterion Games とは一切関係ありません。
 ウェブサイト：https://kotovskivan.github.io/UnboundSoundtrack/
@@ -19,6 +19,8 @@ Kitivski + Claude による無料のファンメイドツールです。Electron
     （スマホのアプリで QR コードをスキャンするか、Cookie を貼り付けます）。音質はアカウントで可能な範囲
     （ロスレス・Hi-Res・マスター）。未ログインだと VIP の曲は 128k のみ。Cookie はこの PC の中だけに残ります
     （data\ne.json）。
+  - MOD の見た目：タイトル・作者・リンク・バージョン・説明、カバー（128x128）、最大 4 枚のスクリーンショットを
+    自分で設定できます。Frosty Mod Manager が MOD の横に表示し、.fbmod のファイル名はタイトルになります。
   - 曲エディター：波形をズーム、GO とゴールを 0.1 秒単位で設定（矢印キー）、GO 前のなめらかなフェードイン、ゴールのフェードアウトも自由に。
   - 曲ごとに、レースのスタート（17 秒のカットシーン + 3.45 秒のカウントダウン、GO の瞬間にドロップ）とフィニッシュのパートを設定できます。
   - カードの HIGH / LOW — 曲が流れる頻度です（ゲームは HIGH を優先します）。
