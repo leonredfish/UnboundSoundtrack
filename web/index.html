@@ -1461,7 +1461,7 @@ async function build() {
   try {
     if (await runJob("/api/build", "buildT")) {
       const res = runJob.result || {};
-      const open = await askYesNo({ title: t("builtT"), html: t("builtHtml", { path: esc(res.path || ""), n: esc(res.title || "Unbound Soundtrack") }), yes: t("openFmm"), no: t("close") });
+      const open = await askYesNo({ title: t("builtT"), html: t("builtHtml", { path: esc(res.path || ""), n: esc(res.title || "Unbound Soundtrack"), f: esc(res.file || "Unbound Soundtrack.fbmod") }), yes: t("openFmm"), no: t("close") });
       await askYesNo({ title: t("offT"), html: t("offHtml"), yes: t("offYes"), no: null });
       if (open) api("/api/open", { what: "fmm" }).catch(showError);   // R1-03
     }

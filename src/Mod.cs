@@ -103,6 +103,26 @@ static class Mod
         return s.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
     }
 
+    // the file the build writes, named after the title the user set: then the name in the prompt, in the Mods
+    // folder and in Mod Manager all agree. ASCII for the same reason as the header; whatever Windows refuses
+    // in a file name becomes a dash.
+    public static string FileName(string title)
+    {
+        string n = Ascii(title);
+        char[] bad = Path.GetInvalidFileNameChars();
+        var sb = new System.Text.StringBuilder(n.Length);
+        foreach (char c in n) sb.Append(Array.IndexOf(bad, c) >= 0 ? '-' : c);
+        n = sb.ToString();
+        while (n.Contains("  ")) n = n.Replace("  ", " ");
+        n = n.Trim().TrimEnd('.');
+        if (n.Length > 60) n = n.Substring(0, 60).TrimEnd();
+        if (n.Length == 0) n = DefaultTitle;          // the same name the default title gives
+        return n + ".fbmod";
+    }
+
+    // the title as it goes into the mod (ASCII, the default when the user left it empty)
+    public static string TitleOf(ModInfo m) { return Ascii(string.IsNullOrEmpty(m.title) ? DefaultTitle : m.title); }
+
     // ---------- what the window sees ----------
     public static Dictionary<string, object> View(string auto)
     {
@@ -112,9 +132,10 @@ static class Mod
             { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? "/ui/mod/icon.png?v=" + Stamp(IconPath) : null },
             { "shots", Shots().Select(p => "/ui/mod/" + Path.GetFileName(p) + "?v=" + Stamp(p)).ToList() },
-            // what the build would actually write into the mod (Frosty's header is single-byte, so this is ASCII)
+            // what the build would actually write: the .fbmod name and the text inside it (single-byte header, so ASCII)
+            { "file", FileName(TitleOf(m)) },
             { "written", new Dictionary<string, object> {
-                { "title", Ascii(string.IsNullOrEmpty(m.title) ? DefaultTitle : m.title) },
+                { "title", TitleOf(m) },
                 { "author", Ascii(string.IsNullOrEmpty(m.author) ? DefaultAuthor : m.author) },
                 { "link", Ascii(string.IsNullOrEmpty(m.link) ? DefaultLink : m.link) },
                 { "desc", Description(m, auto) } } },
