@@ -1358,7 +1358,7 @@ async function modAsk() {
   try { v = await api("/api/mod/get", {}); } catch (e) { return showError(e); }
   const d = v.defaults;
   const slotOf = u => { const m = /shot(\d+)\.png/.exec(u || ""); return m ? +m[1] : 0; };
-  const fromView = x => ({ title: x.title, author: x.author, link: x.link, desc: x.desc, customDesc: x.customDesc,
+  const fromView = x => ({ title: x.title, author: x.author, link: x.link, version: x.version, desc: x.desc, customDesc: x.customDesc,
                            sign: x.sign, icon: x.icon, shots: (x.shots || []).map(u => ({ i: slotOf(u), url: u })) });
   let st = fromView(v), box = null, want = null;   // want: "icon" or "shot" — who the file picker is for
 
@@ -1378,6 +1378,7 @@ async function modAsk() {
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modTitleT"))}</label><input data-t="title" style="${MP.inp}" maxlength="60" value="${esc(st.title || "")}" placeholder="${esc(d.title)}"></div>`
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modAuthorT"))}</label><input data-t="author" style="${MP.inp}" maxlength="60" value="${esc(st.author || "")}" placeholder="${esc(d.author)}"></div>`
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modLinkT"))}</label><input data-t="link" style="${MP.inp}" maxlength="200" value="${esc(st.link || "")}" placeholder="${esc(d.link)}"></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modVersionT"))}</label><input data-t="version" style="${MP.inp}" maxlength="20" value="${esc(st.version || "")}" placeholder="${esc(d.version)}"></div>`
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modDescT"))}</label>`
     + `<textarea data-t="desc" rows="7" spellcheck="false" style="${MP.inp}">${esc(st.customDesc ? (st.desc || "") : d.desc)}</textarea>`
     + `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button data-auto>${esc(t("modDescAuto"))}</button><span data-descst class="fp-st"></span></div>`
@@ -1395,7 +1396,7 @@ async function modAsk() {
     onOpen: (b, done) => {
       box = b;
       const f = k => b.querySelector(`[data-t="${k}"]`);
-      ["title", "author", "link"].forEach(k => { const e = f(k); e.oninput = () => { st[k] = e.value; }; });
+      ["title", "author", "link", "version"].forEach(k => { const e = f(k); e.oninput = () => { st[k] = e.value; }; });
       const ta = f("desc"), dst = b.querySelector("[data-descst]");
       const descSt = () => {
         dst.textContent = st.customDesc ? t("modDescOwn") : t("modDescAutoOn");
@@ -1444,7 +1445,7 @@ async function modAsk() {
   });
   if (!ok) return;
   try {
-    await api("/api/mod/set", { title: st.title || "", author: st.author || "", link: st.link || "",
+    await api("/api/mod/set", { title: st.title || "", author: st.author || "", link: st.link || "", version: st.version || "",
                                 desc: st.customDesc ? (st.desc || "") : "", customDesc: st.customDesc, sign: st.sign });
     note(esc(t("modSaved")));
   } catch (e) { showError(e); }

@@ -311,7 +311,7 @@ static class Worker
         var ms = new Frosty.Core.Mod.ModSettings();
         ms.Title = Mod.Ascii(Or(MS(mi, "title"), Mod.DefaultTitle));
         ms.Author = Mod.Ascii(Or(MS(mi, "author"), Mod.DefaultAuthor));
-        ms.Category = "Audio"; ms.Version = App.Version;
+        ms.Category = "Audio"; ms.Version = Mod.Ascii(Or(MS(mi, "version"), App.Version));   // the user may put their own version in
         ms.Link = Mod.Ascii(Or(MS(mi, "link"), Mod.DefaultLink));   // Frosty Mod Manager показывает ссылку в описании мода
         string autoDesc = Mod.AutoDescription(job.ContainsKey("preset") ? Clean((string)job["preset"]) : null,
                                               songs.Count > 0 ? string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title)).ToList()) : null, nr, nf, ng);
@@ -324,7 +324,7 @@ static class Worker
             try { ms.SetScreenshot(i, File.ReadAllBytes(shots[i])); }
             catch (Exception e) { App.Log("mod screenshot " + shots[i] + ": " + e.Message); }   // a broken picture must not fail the build
         }
-        App.Log("mod: title \"" + ms.Title + "\", author \"" + ms.Author + "\", description " + ms.Description.Length + " chars (" + (mw.customDesc ? "own" : "auto") + "" + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
+        App.Log("mod: title \"" + ms.Title + "\", version \"" + ms.Version + "\", author \"" + ms.Author + "\", description " + ms.Description.Length + " chars (" + (mw.customDesc ? "own" : "auto") + "" + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
         if (Frosty.Core.App.PluginManager == null) Frosty.Core.App.PluginManager = new Frosty.Core.PluginManager(new Lg(), (Frosty.Core.PluginManagerType)0);

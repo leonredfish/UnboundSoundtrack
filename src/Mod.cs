@@ -120,27 +120,28 @@ static class Mod
         return n + ".fbmod";
     }
 
-    // the title as it goes into the mod (ASCII, the default when the user left it empty)
+    // the title and the version as they go into the mod (ASCII, the default when the user left them empty)
     public static string TitleOf(ModInfo m) { return Ascii(string.IsNullOrEmpty(m.title) ? DefaultTitle : m.title); }
+    public static string VersionOf(ModInfo m) { return Ascii(string.IsNullOrEmpty(m.version) ? App.Version : m.version); }
 
     // ---------- what the window sees ----------
     public static Dictionary<string, object> View(string auto)
     {
         var m = Settings.Get().mod;
         return new Dictionary<string, object> {
-            { "title", m.title }, { "author", m.author }, { "desc", m.desc }, { "link", m.link },
+            { "title", m.title }, { "author", m.author }, { "desc", m.desc }, { "link", m.link }, { "version", m.version },
             { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? "/ui/mod/icon.png?v=" + Stamp(IconPath) : null },
             { "shots", Shots().Select(p => "/ui/mod/" + Path.GetFileName(p) + "?v=" + Stamp(p)).ToList() },
             // what the build would actually write: the .fbmod name and the text inside it (single-byte header, so ASCII)
             { "file", FileName(TitleOf(m)) },
             { "written", new Dictionary<string, object> {
-                { "title", TitleOf(m) },
+                { "title", TitleOf(m) }, { "version", VersionOf(m) },
                 { "author", Ascii(string.IsNullOrEmpty(m.author) ? DefaultAuthor : m.author) },
                 { "link", Ascii(string.IsNullOrEmpty(m.link) ? DefaultLink : m.link) },
                 { "desc", Description(m, auto) } } },
             { "defaults", new Dictionary<string, object> {
-                { "title", DefaultTitle }, { "author", DefaultAuthor }, { "link", DefaultLink },
+                { "title", DefaultTitle }, { "author", DefaultAuthor }, { "link", DefaultLink }, { "version", App.Version },
                 { "desc", auto }, { "sign", Signature() } } } };
     }
 
@@ -154,7 +155,7 @@ static class Mod
     {
         var m = Settings.Get().mod;
         return new Dictionary<string, object> {
-            { "title", m.title }, { "author", m.author }, { "link", m.link },
+            { "title", m.title }, { "author", m.author }, { "link", m.link }, { "version", m.version },
             { "desc", m.desc }, { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? IconPath : null },
             { "shots", Shots() } };
@@ -170,6 +171,7 @@ static class Mod
             if (b.TryGetValue("title", out v)) m.title = Music.Cut(v as string, TitleMax);
             if (b.TryGetValue("author", out v)) m.author = Music.Cut(v as string, TitleMax);
             if (b.TryGetValue("link", out v)) m.link = Music.Cut(v as string, 200);
+            if (b.TryGetValue("version", out v)) m.version = Music.Cut(v as string, 20);
             if (b.TryGetValue("desc", out v))
             {
                 string d = Clean(v as string);
