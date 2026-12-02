@@ -1361,17 +1361,18 @@ async function modAsk() {
   const fromView = x => ({ title: x.title, author: x.author, link: x.link, version: x.version, desc: x.desc, customDesc: x.customDesc,
                            sign: x.sign, icon: x.icon, shots: (x.shots || []).map(u => ({ i: slotOf(u), url: u })) });
   let st = fromView(v), box = null, want = null;   // want: "icon" or "shot" — who the file picker is for
+  let readDesc = null;                             // set in onOpen: the description as it stands in the field right now
 
   const paint = () => {
     if (!box) return;
-    box.querySelector("[data-icon]").innerHTML = st.icon
+    setHtml(box.querySelector("[data-icon]"), st.icon
       ? `<img src="${esc(st.icon)}" alt="" style="${MP.img}"><button data-iconrm style="${MP.x}">✕</button>`
-      : "<span>+</span>";
+      : "<span>+</span>");
     const slots = st.shots.map(s => `<div data-slot="${s.i}" style="${MP.slot}">`
       + `<img src="${esc(s.url)}" alt="" style="${MP.img}">`
       + `<button data-shotdel="${s.i}" style="${MP.x}">✕</button></div>`);
     if (st.shots.length < 4) slots.push(`<div data-slot="-1" style="${MP.slot}"><span>+</span></div>`);
-    box.querySelector("[data-shots]").innerHTML = slots.join("");
+    setHtml(box.querySelector("[data-shots]"), slots.join(""));
   };
 
   const html = `<p>${t("modHtml")}</p>`
@@ -1440,13 +1441,18 @@ async function modAsk() {
         }
         if (e.target.closest("[data-slot]")) { want = "shot"; file.click(); }
       });
+      readDesc = () => ta.value;   // the save reads the field itself: an event that never fired must not decide
       descSt(); paint();
     }
   });
   if (!ok) return;
+  // what the field holds is what gets saved: the same text as the automatic one means "keep it automatic",
+  // anything else is the user's own — even if no input event ever reached the handler
+  const text = readDesc ? readDesc() : (st.customDesc ? (st.desc || "") : d.desc);
+  const customDesc = text.trim() !== "" && text.trim() !== d.desc.trim();
   try {
     await api("/api/mod/set", { title: st.title || "", author: st.author || "", link: st.link || "", version: st.version || "",
-                                desc: st.customDesc ? (st.desc || "") : "", customDesc: st.customDesc, sign: st.sign });
+                                desc: customDesc ? text : "", customDesc, sign: st.sign });
     note(esc(t("modSaved")));
   } catch (e) { showError(e); }
 }

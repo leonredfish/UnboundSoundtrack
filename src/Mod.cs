@@ -164,6 +164,10 @@ static class Mod
     // ---------- editing ----------
     public static void Set(Dictionary<string, object> b)
     {
+        App.Log("mod: saving presentation — title \"" + Music.Cut(b.ContainsKey("title") ? b["title"] as string : null, TitleMax) + "\", "
+            + (b.ContainsKey("desc") ? "description " + ((b["desc"] as string) ?? "").Length + " chars" : "description untouched")
+            + ", customDesc=" + (b.ContainsKey("customDesc") ? Convert.ToString(b["customDesc"]) : "?")
+            + ", sign=" + (b.ContainsKey("sign") ? Convert.ToString(b["sign"]) : "?"));
         object v;
         Settings.Edit(x =>
         {
@@ -178,6 +182,9 @@ static class Mod
                 m.desc = d.Length > DescMax ? d.Substring(0, DescMax) : d;
             }
             if (b.TryGetValue("customDesc", out v) && v is bool) m.customDesc = (bool)v;
+            // a custom description without the text is not custom at all: the build would silently write the
+            // automatic one, and the text the user typed would be gone from settings.json
+            if (m.customDesc && string.IsNullOrEmpty(m.desc)) { m.customDesc = false; App.Log("mod: custom description came in empty, keeping the automatic one"); }
             if (b.TryGetValue("sign", out v) && v is bool) m.sign = (bool)v;
         });
     }
