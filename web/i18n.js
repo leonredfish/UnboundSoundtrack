@@ -3540,7 +3540,7 @@ let LANG = (() => {
 
 function t(k, p) {
   let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k;
-  if (p) for (const [a, b] of Object.entries(p)) s = s.split("{" + a + "}").join(b);
+  if (p) { for (const [a, b] of Object.entries(p)) { s = s.split(`{${a}}`).join(b); } }
   return s;
 }
 
@@ -3560,10 +3560,8 @@ function applyI18n(titleKey) {
 // переключатель языка: кнопка «UA ▾» → список (названия на своем языке), внизу серая строка «переводы сделаны ИИ»
 function langSwitcher(el, onChange) {
   const cur = (LANGS.find(([c]) => c === LANG) || ["", LANG.toUpperCase()])[1];
-  setHtml(el, `<div class="lsel"><button type="button" class="lcur" aria-haspopup="listbox" title="${t("langT")}">${cur} ▾</button>`
-    + `<div class="lmenu" role="listbox">`
-    + LANGS.map(([c, l]) => `<div class="li${c === LANG ? " on" : ""}" data-l="${c}" lang="${hl(c)}" role="option"><b>${l}</b>${LANG_NAMES[c]}</div>`).join("")
-    + `<div class="lnote">${t("aiNote")}</div></div></div>`);
+  const items = LANGS.map(([c, l]) => `<div class="li${c === LANG ? " on" : ""}" data-l="${c}" lang="${hl(c)}" role="option"><b>${l}</b>${LANG_NAMES[c]}</div>`).join("");
+  setHtml(el, `<div class="lsel"><button type="button" class="lcur" aria-haspopup="listbox" title="${t("langT")}">${cur} ▾</button><div class="lmenu" role="listbox">${items}<div class="lnote">${t("aiNote")}</div></div></div>`);
   const box = el.querySelector(".lsel");
   const outside = e => { if (!box.contains(e.target)) close(); };
   const esc = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
@@ -3579,3 +3577,10 @@ function langSwitcher(el, onChange) {
     langSwitcher(el, onChange); if (onChange) onChange();
   };
 }
+
+// web/index.html is a separate script and uses these three: the boot applies the language, the header builds
+// the switcher and the cards mark text for Turkish. Said out loud so a linter sees them as used.
+window.dataLang = dataLang;
+window.applyI18n = applyI18n;
+window.langSwitcher = langSwitcher;
+window.setHtml = setHtml;
