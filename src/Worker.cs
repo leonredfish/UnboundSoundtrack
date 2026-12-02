@@ -309,10 +309,10 @@ static class Worker
         Say("STEP writeMod");
         var mi = job.ContainsKey("mod") ? job["mod"] as Dictionary<string, object> : null;
         var ms = new Frosty.Core.Mod.ModSettings();
-        ms.Title = Or(MS(mi, "title"), Mod.DefaultTitle);
-        ms.Author = Or(MS(mi, "author"), Mod.DefaultAuthor);
+        ms.Title = Mod.Ascii(Or(MS(mi, "title"), Mod.DefaultTitle));
+        ms.Author = Mod.Ascii(Or(MS(mi, "author"), Mod.DefaultAuthor));
         ms.Category = "Audio"; ms.Version = App.Version;
-        ms.Link = Or(MS(mi, "link"), Mod.DefaultLink);   // Frosty Mod Manager показывает ссылку в описании мода
+        ms.Link = Mod.Ascii(Or(MS(mi, "link"), Mod.DefaultLink));   // Frosty Mod Manager показывает ссылку в описании мода
         string autoDesc = Mod.AutoDescription(job.ContainsKey("preset") ? Clean((string)job["preset"]) : null,
                                               songs.Count > 0 ? string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title)).ToList()) : null, nr, nf, ng);
         var mw = new ModInfo { customDesc = MB(mi, "customDesc", false), desc = MS(mi, "desc"), sign = MB(mi, "sign", true) };

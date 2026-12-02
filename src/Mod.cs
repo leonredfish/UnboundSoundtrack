@@ -45,7 +45,9 @@ static class Mod
     public static int ShotCount { get { return Shots().Count; } }
 
     // the line every description ends with unless the user turns it off
-    public static string Signature() { return "Built with Unbound Soundtrack " + App.Version + " — " + Site; }
+    // ASCII only: Frosty writes the mod header one char per byte and reads it back one byte per char, so a single
+    // non-ASCII character turns into mojibake in Mod Manager (an em dash came back as "¡ª").
+    public static string Signature() { return "Built with Unbound Soundtrack " + App.Version + " - " + Site; }
 
     // the description the program always wrote, moved out of Worker so the window can show it too
     public static string AutoDescription(string preset, string ownSongs, int nr, int nf, int ng)
@@ -61,7 +63,38 @@ static class Mod
         d = Clean(d);
         if (d.Length > DescMax) d = d.Substring(0, DescMax).TrimEnd();
         if (m.sign) d = (d == "" ? "" : d + "\n\n") + Signature();
-        return d;
+        return Ascii(d);
+    }
+
+    // what Frosty's single-byte header can carry: typographic punctuation folded to ASCII, Cyrillic transliterated
+    // (the same idea as the in-game track names), everything else — CJK, emoji — becomes "?" because the format has
+    // no place for it. Title, author, link and description all go through this on the way into the mod.
+    static readonly Dictionary<char, string> Fold = new Dictionary<char, string> {
+        {'\u2013', "-"}, {'\u2014', "-"}, {'\u2015', "-"}, {'\u2212', "-"},
+        {'\u2018', "'"}, {'\u2019', "'"}, {'\u201C', "\""}, {'\u201D', "\""}, {'\u201E', "\""},
+        {'\u00AB', "\""}, {'\u00BB', "\""}, {'\u2026', "..."}, {'\u2022', "*"}, {'\u00B7', "."},
+        {'\u00D7', "x"}, {'\u00A0', " "}, {'\u2009', " "}, {'\u202F', " "},
+        {'\u0430', "a"}, {'\u0431', "b"}, {'\u0432', "v"}, {'\u0433', "h"}, {'\u0491', "g"}, {'\u0434', "d"},
+        {'\u0435', "e"}, {'\u0454', "ye"}, {'\u0436', "zh"}, {'\u0437', "z"}, {'\u0438', "y"}, {'\u0456', "i"},
+        {'\u0457', "yi"}, {'\u0439', "y"}, {'\u043A', "k"}, {'\u043B', "l"}, {'\u043C', "m"}, {'\u043D', "n"},
+        {'\u043E', "o"}, {'\u043F', "p"}, {'\u0440', "r"}, {'\u0441', "s"}, {'\u0442', "t"}, {'\u0443', "u"},
+        {'\u0444', "f"}, {'\u0445', "kh"}, {'\u0446', "ts"}, {'\u0447', "ch"}, {'\u0448', "sh"}, {'\u0449', "shch"},
+        {'\u044C', ""}, {'\u044E', "yu"}, {'\u044F', "ya"}, {'\u044B', "y"}, {'\u044D', "e"}, {'\u0451', "yo"}
+    };
+
+    public static string Ascii(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (char ch in s)
+        {
+            if (ch == '\n' || ch == '\t' || (ch >= 32 && ch < 127)) { sb.Append(ch); continue; }
+            string r;
+            if (Fold.TryGetValue(ch, out r)) { sb.Append(r); continue; }
+            if (Fold.TryGetValue(char.ToLowerInvariant(ch), out r)) { sb.Append(char.IsUpper(ch) ? r.ToUpperInvariant() : r); continue; }
+            sb.Append('?');
+        }
+        return sb.ToString();
     }
 
     static string Clean(string s)
@@ -79,6 +112,12 @@ static class Mod
             { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? "/ui/mod/icon.png?v=" + Stamp(IconPath) : null },
             { "shots", Shots().Select(p => "/ui/mod/" + Path.GetFileName(p) + "?v=" + Stamp(p)).ToList() },
+            // what the build would actually write into the mod (Frosty's header is single-byte, so this is ASCII)
+            { "written", new Dictionary<string, object> {
+                { "title", Ascii(string.IsNullOrEmpty(m.title) ? DefaultTitle : m.title) },
+                { "author", Ascii(string.IsNullOrEmpty(m.author) ? DefaultAuthor : m.author) },
+                { "link", Ascii(string.IsNullOrEmpty(m.link) ? DefaultLink : m.link) },
+                { "desc", Description(m, auto) } } },
             { "defaults", new Dictionary<string, object> {
                 { "title", DefaultTitle }, { "author", DefaultAuthor }, { "link", DefaultLink },
                 { "desc", auto }, { "sign", Signature() } } } };

@@ -1380,7 +1380,8 @@ async function modAsk() {
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modLinkT"))}</label><input data-t="link" style="${MP.inp}" maxlength="200" value="${esc(st.link || "")}" placeholder="${esc(d.link)}"></div>`
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modDescT"))}</label>`
     + `<textarea data-t="desc" rows="7" spellcheck="false" style="${MP.inp}">${esc(st.customDesc ? (st.desc || "") : d.desc)}</textarea>`
-    + `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button data-auto>${esc(t("modDescAuto"))}</button><span data-descst class="fp-st"></span></div></div>`
+    + `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button data-auto>${esc(t("modDescAuto"))}</button><span data-descst class="fp-st"></span></div>`
+    + `<div class="fp-st" style="margin-top:4px">${esc(t("modAscii"))}</div></div>`
     + `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px"><input type="checkbox" data-t="sign"${st.sign ? " checked" : ""} style="margin-top:2px"><span>${t("modSignT")}</span></label>`
     + `<div class="fp-st">${esc(d.sign)}</div>`
     + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modIconT"))}</label>`
