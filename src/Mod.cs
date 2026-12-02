@@ -140,6 +140,10 @@ static class Mod
         if (i < 0 || i >= ShotSlots) throw new UserError("modShotIndex", i.ToString());
         Write(png, ShotPath(i), ShotW, ShotH, false);
     }
+    public static void DelIcon()
+    {
+        try { if (File.Exists(IconPath)) File.Delete(IconPath); } catch (Exception e) { App.Log("mod icon delete: " + e.Message); }
+    }
     public static void DelShot(int i)
     {
         if (i < 0 || i >= ShotSlots) throw new UserError("modShotIndex", i.ToString());
