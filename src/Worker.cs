@@ -350,7 +350,7 @@ static class Worker
         try { File.Copy(tmp, part, true); if (File.Exists(outPath)) File.Replace(part, outPath, null); else File.Move(part, outPath); }
         catch (IOException e) { App.Log("copy mod: " + e.Message); try { File.Delete(part); } catch { } throw new UserError("modLocked", outPath); }
         File.Delete(tmp);
-        Say("OK " + App.Json.Serialize(new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "race", nr }, { "city", nf }, { "garage", ng }, { "songs", songs.Count } }));
+        Say("OK " + App.Json.Serialize(new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "title", ms.Title }, { "race", nr }, { "city", nf }, { "garage", ng }, { "songs", songs.Count } }));
     }
 
     static string Clean(string s) { s = (s ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }
