@@ -309,10 +309,10 @@ static class Worker
         Say("STEP writeMod");
         var mi = job.ContainsKey("mod") ? job["mod"] as Dictionary<string, object> : null;
         var ms = new Frosty.Core.Mod.ModSettings();
-        ms.Title = Or(MS(mi, "title"), Mod.DefaultTitle);
-        ms.Author = Or(MS(mi, "author"), Mod.DefaultAuthor);
-        ms.Category = "Audio"; ms.Version = App.Version;
-        ms.Link = Or(MS(mi, "link"), Mod.DefaultLink);   // Frosty Mod Manager показывает ссылку в описании мода
+        ms.Title = Mod.Ascii(Or(MS(mi, "title"), Mod.DefaultTitle));
+        ms.Author = Mod.Ascii(Or(MS(mi, "author"), Mod.DefaultAuthor));
+        ms.Category = "Audio"; ms.Version = Mod.Ascii(Or(MS(mi, "version"), App.Version));   // the user may put their own version in
+        ms.Link = Mod.Ascii(Or(MS(mi, "link"), Mod.DefaultLink));   // Frosty Mod Manager показывает ссылку в описании мода
         string autoDesc = Mod.AutoDescription(job.ContainsKey("preset") ? Clean((string)job["preset"]) : null,
                                               songs.Count > 0 ? string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title)).ToList()) : null, nr, nf, ng);
         var mw = new ModInfo { customDesc = MB(mi, "customDesc", false), desc = MS(mi, "desc"), sign = MB(mi, "sign", true) };
@@ -324,7 +324,7 @@ static class Worker
             try { ms.SetScreenshot(i, File.ReadAllBytes(shots[i])); }
             catch (Exception e) { App.Log("mod screenshot " + shots[i] + ": " + e.Message); }   // a broken picture must not fail the build
         }
-        App.Log("mod: title \"" + ms.Title + "\", author \"" + ms.Author + "\", description " + ms.Description.Length + " chars (" + (mw.customDesc ? "own" : "auto") + "" + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
+        App.Log("mod: title \"" + ms.Title + "\", version \"" + ms.Version + "\", author \"" + ms.Author + "\", description " + ms.Description.Length + " chars (" + (mw.customDesc ? "own" : "auto") + "" + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
         if (Frosty.Core.App.PluginManager == null) Frosty.Core.App.PluginManager = new Frosty.Core.PluginManager(new Lg(), (Frosty.Core.PluginManagerType)0);
@@ -350,7 +350,7 @@ static class Worker
         try { File.Copy(tmp, part, true); if (File.Exists(outPath)) File.Replace(part, outPath, null); else File.Move(part, outPath); }
         catch (IOException e) { App.Log("copy mod: " + e.Message); try { File.Delete(part); } catch { } throw new UserError("modLocked", outPath); }
         File.Delete(tmp);
-        Say("OK " + App.Json.Serialize(new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "race", nr }, { "city", nf }, { "garage", ng }, { "songs", songs.Count } }));
+        Say("OK " + App.Json.Serialize(new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "title", ms.Title }, { "file", Path.GetFileName(outPath) }, { "race", nr }, { "city", nf }, { "garage", ng }, { "songs", songs.Count } }));
     }
 
     static string Clean(string s) { s = (s ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }

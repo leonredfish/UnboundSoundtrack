@@ -463,7 +463,17 @@ static class Ui
                     j.done = true;
                 }
                 App.Log("task " + task + " done: " + (j.error ?? "ok"));
-                if (task == "build" && j.error == null) Settings.Edit(s => s.lastBuild = (string)((Dictionary<string, object>)j.result)["path"]);
+                if (task == "build" && j.error == null)
+                {
+                    string built = (string)((Dictionary<string, object>)j.result)["path"];
+                    string was = Settings.Get().lastBuild;
+                    Settings.Edit(s => s.lastBuild = built);
+                    // the file is named after the title: a mod renamed in the window must not leave the old file in
+                    // Mods, or Mod Manager lists the same music twice (best effort — it may be locked by the game)
+                    if (was != null && !string.Equals(was, built, StringComparison.OrdinalIgnoreCase) && File.Exists(was))
+                        try { File.Delete(was); App.Log("mod: removed the previous file " + was); }
+                        catch (Exception e) { App.Log("mod: could not remove " + was + ": " + e.Message); }
+                }
             }) { IsBackground = true }.Start();
             return j;
         }
@@ -1009,9 +1019,10 @@ static class Ui
                 var songs = Music.Ordered(st.songs.Where(s => !s.draft && (s.race || s.city || s.Gar())));   // в мод — только включенные; выключенные в игре и так не играют
                 int noAudio = songs.Count(x => x.noAudio || !File.Exists(Path.Combine(App.SongsDir, x.id, "song.wav")));
                 if (noAudio > 0) throw new UserError("noAudio", noAudio.ToString());   // the freed audio has to come back first (Space.Clean "restore")
+                string modFile = Mod.FileName(Mod.TitleOf(st.mod));   // the .fbmod is named after the title the user set
                 w.Json(StartJob("build", new Dictionary<string, object> {
                     { "game", st.gamePath }, { "fmm", st.fmmPath }, { "fingerprint", Find.Fingerprint(st.gamePath) },
-                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "mod", Mod.Job() }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), "UnboundSoundtrack.fbmod") } }).View());
+                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "mod", Mod.Job() }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), modFile) } }).View());
                 return;
             }
             case "/api/open":

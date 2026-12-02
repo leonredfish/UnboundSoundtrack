@@ -144,7 +144,7 @@ class Preset
 // All empty / false = exactly what the program always wrote.
 class ModInfo
 {
-    public string title, author, desc, link;
+    public string title, author, desc, link, version;   // version = what Mod Manager shows; empty = the program's own version
     public bool customDesc;      // true -> desc is used as is; false -> the automatic description is built at build time
     public bool sign = true;     // append "Built with Unbound Soundtrack …" to whatever description is used
 }

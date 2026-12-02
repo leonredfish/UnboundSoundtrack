@@ -45,7 +45,9 @@ static class Mod
     public static int ShotCount { get { return Shots().Count; } }
 
     // the line every description ends with unless the user turns it off
-    public static string Signature() { return "Built with Unbound Soundtrack " + App.Version + " — " + Site; }
+    // ASCII only: Frosty writes the mod header one char per byte and reads it back one byte per char, so a single
+    // non-ASCII character turns into mojibake in Mod Manager (an em dash came back as "¡ª").
+    public static string Signature() { return "Built with Unbound Soundtrack " + App.Version + " - " + Site; }
 
     // the description the program always wrote, moved out of Worker so the window can show it too
     public static string AutoDescription(string preset, string ownSongs, int nr, int nf, int ng)
@@ -61,7 +63,38 @@ static class Mod
         d = Clean(d);
         if (d.Length > DescMax) d = d.Substring(0, DescMax).TrimEnd();
         if (m.sign) d = (d == "" ? "" : d + "\n\n") + Signature();
-        return d;
+        return Ascii(d);
+    }
+
+    // what Frosty's single-byte header can carry: typographic punctuation folded to ASCII, Cyrillic transliterated
+    // (the same idea as the in-game track names), everything else — CJK, emoji — becomes "?" because the format has
+    // no place for it. Title, author, link and description all go through this on the way into the mod.
+    static readonly Dictionary<char, string> Fold = new Dictionary<char, string> {
+        {'\u2013', "-"}, {'\u2014', "-"}, {'\u2015', "-"}, {'\u2212', "-"},
+        {'\u2018', "'"}, {'\u2019', "'"}, {'\u201C', "\""}, {'\u201D', "\""}, {'\u201E', "\""},
+        {'\u00AB', "\""}, {'\u00BB', "\""}, {'\u2026', "..."}, {'\u2022', "*"}, {'\u00B7', "."},
+        {'\u00D7', "x"}, {'\u00A0', " "}, {'\u2009', " "}, {'\u202F', " "},
+        {'\u0430', "a"}, {'\u0431', "b"}, {'\u0432', "v"}, {'\u0433', "h"}, {'\u0491', "g"}, {'\u0434', "d"},
+        {'\u0435', "e"}, {'\u0454', "ye"}, {'\u0436', "zh"}, {'\u0437', "z"}, {'\u0438', "y"}, {'\u0456', "i"},
+        {'\u0457', "yi"}, {'\u0439', "y"}, {'\u043A', "k"}, {'\u043B', "l"}, {'\u043C', "m"}, {'\u043D', "n"},
+        {'\u043E', "o"}, {'\u043F', "p"}, {'\u0440', "r"}, {'\u0441', "s"}, {'\u0442', "t"}, {'\u0443', "u"},
+        {'\u0444', "f"}, {'\u0445', "kh"}, {'\u0446', "ts"}, {'\u0447', "ch"}, {'\u0448', "sh"}, {'\u0449', "shch"},
+        {'\u044C', ""}, {'\u044E', "yu"}, {'\u044F', "ya"}, {'\u044B', "y"}, {'\u044D', "e"}, {'\u0451', "yo"}
+    };
+
+    public static string Ascii(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (char ch in s)
+        {
+            if (ch == '\n' || ch == '\t' || (ch >= 32 && ch < 127)) { sb.Append(ch); continue; }
+            string r;
+            if (Fold.TryGetValue(ch, out r)) { sb.Append(r); continue; }
+            if (Fold.TryGetValue(char.ToLowerInvariant(ch), out r)) { sb.Append(char.IsUpper(ch) ? r.ToUpperInvariant() : r); continue; }
+            sb.Append('?');
+        }
+        return sb.ToString();
     }
 
     static string Clean(string s)
@@ -70,17 +103,45 @@ static class Mod
         return s.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
     }
 
+    // the file the build writes, named after the title the user set: then the name in the prompt, in the Mods
+    // folder and in Mod Manager all agree. ASCII for the same reason as the header; whatever Windows refuses
+    // in a file name becomes a dash.
+    public static string FileName(string title)
+    {
+        string n = Ascii(title);
+        char[] bad = Path.GetInvalidFileNameChars();
+        var sb = new System.Text.StringBuilder(n.Length);
+        foreach (char c in n) sb.Append(Array.IndexOf(bad, c) >= 0 ? '-' : c);
+        n = sb.ToString();
+        while (n.Contains("  ")) n = n.Replace("  ", " ");
+        n = n.Trim().TrimEnd('.');
+        if (n.Length > 60) n = n.Substring(0, 60).TrimEnd();
+        if (n.Length == 0) n = DefaultTitle;          // the same name the default title gives
+        return n + ".fbmod";
+    }
+
+    // the title and the version as they go into the mod (ASCII, the default when the user left them empty)
+    public static string TitleOf(ModInfo m) { return Ascii(string.IsNullOrEmpty(m.title) ? DefaultTitle : m.title); }
+    public static string VersionOf(ModInfo m) { return Ascii(string.IsNullOrEmpty(m.version) ? App.Version : m.version); }
+
     // ---------- what the window sees ----------
     public static Dictionary<string, object> View(string auto)
     {
         var m = Settings.Get().mod;
         return new Dictionary<string, object> {
-            { "title", m.title }, { "author", m.author }, { "desc", m.desc }, { "link", m.link },
+            { "title", m.title }, { "author", m.author }, { "desc", m.desc }, { "link", m.link }, { "version", m.version },
             { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? "/ui/mod/icon.png?v=" + Stamp(IconPath) : null },
             { "shots", Shots().Select(p => "/ui/mod/" + Path.GetFileName(p) + "?v=" + Stamp(p)).ToList() },
+            // what the build would actually write: the .fbmod name and the text inside it (single-byte header, so ASCII)
+            { "file", FileName(TitleOf(m)) },
+            { "written", new Dictionary<string, object> {
+                { "title", TitleOf(m) }, { "version", VersionOf(m) },
+                { "author", Ascii(string.IsNullOrEmpty(m.author) ? DefaultAuthor : m.author) },
+                { "link", Ascii(string.IsNullOrEmpty(m.link) ? DefaultLink : m.link) },
+                { "desc", Description(m, auto) } } },
             { "defaults", new Dictionary<string, object> {
-                { "title", DefaultTitle }, { "author", DefaultAuthor }, { "link", DefaultLink },
+                { "title", DefaultTitle }, { "author", DefaultAuthor }, { "link", DefaultLink }, { "version", App.Version },
                 { "desc", auto }, { "sign", Signature() } } } };
     }
 
@@ -94,7 +155,7 @@ static class Mod
     {
         var m = Settings.Get().mod;
         return new Dictionary<string, object> {
-            { "title", m.title }, { "author", m.author }, { "link", m.link },
+            { "title", m.title }, { "author", m.author }, { "link", m.link }, { "version", m.version },
             { "desc", m.desc }, { "customDesc", m.customDesc }, { "sign", m.sign },
             { "icon", HasIcon ? IconPath : null },
             { "shots", Shots() } };
@@ -103,6 +164,10 @@ static class Mod
     // ---------- editing ----------
     public static void Set(Dictionary<string, object> b)
     {
+        App.Log("mod: saving presentation — title \"" + Music.Cut(b.ContainsKey("title") ? b["title"] as string : null, TitleMax) + "\", "
+            + (b.ContainsKey("desc") ? "description " + ((b["desc"] as string) ?? "").Length + " chars" : "description untouched")
+            + ", customDesc=" + (b.ContainsKey("customDesc") ? Convert.ToString(b["customDesc"]) : "?")
+            + ", sign=" + (b.ContainsKey("sign") ? Convert.ToString(b["sign"]) : "?"));
         object v;
         Settings.Edit(x =>
         {
@@ -110,12 +175,16 @@ static class Mod
             if (b.TryGetValue("title", out v)) m.title = Music.Cut(v as string, TitleMax);
             if (b.TryGetValue("author", out v)) m.author = Music.Cut(v as string, TitleMax);
             if (b.TryGetValue("link", out v)) m.link = Music.Cut(v as string, 200);
+            if (b.TryGetValue("version", out v)) m.version = Music.Cut(v as string, 20);
             if (b.TryGetValue("desc", out v))
             {
                 string d = Clean(v as string);
                 m.desc = d.Length > DescMax ? d.Substring(0, DescMax) : d;
             }
             if (b.TryGetValue("customDesc", out v) && v is bool) m.customDesc = (bool)v;
+            // a custom description without the text is not custom at all: the build would silently write the
+            // automatic one, and the text the user typed would be gone from settings.json
+            if (m.customDesc && string.IsNullOrEmpty(m.desc)) { m.customDesc = false; App.Log("mod: custom description came in empty, keeping the automatic one"); }
             if (b.TryGetValue("sign", out v) && v is bool) m.sign = (bool)v;
         });
     }
