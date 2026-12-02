@@ -291,6 +291,27 @@ static class Ui
         try { string d = Path.Combine(App.SongsDir, id); if (Directory.Exists(d)) Directory.Delete(d, true); } catch (Exception e) { App.Log("delete song " + id + ": " + e.Message); }
     }
 
+    // the description the program writes when the user did not type one — the same numbers the build counts
+    // (game tracks in races / city / garage + own songs), so the window can show it as the default
+    static string AutoDesc()
+    {
+        var st = Settings.Get();
+        int nr = 0, nf = 0, ng = 0;
+        var tj = App.ReadJson<Dictionary<string, object>>(Path.Combine(App.UiDir, "tracks.json"));
+        if (tj != null && tj.ContainsKey("tracks"))
+            foreach (Dictionary<string, object> t in (System.Collections.ArrayList)tj["tracks"])
+            {
+                string slot = (string)t["slot"];
+                bool[] c; if (!st.choice.TryGetValue(slot, out c) || c == null || c.Length < 2) c = new[] { true, true };
+                bool g = c.Length > 3 ? c[3] : c[1];                       // [гонки, город, low, гараж]; гаража нет (до 1.0.2) — как город
+                if (c[0]) nr++; if (c[1]) nf++; if (g) ng++;
+            }
+        var mine = Music.Ordered(st.songs.Where(s => !s.draft && (s.race || s.city || s.Gar())));
+        foreach (var s in mine) { if (s.race) nr++; if (s.city) nf++; if (s.Gar()) ng++; }
+        return Mod.AutoDescription(st.Active == null ? null : st.Active.name,
+                                   string.Join(", ", mine.Select(s => s.artist + " - " + s.title).ToList()), nr, nf, ng);
+    }
+
     // ---------- состояние для окна ----------
     static Dictionary<string, object> State()
     {
@@ -321,6 +342,7 @@ static class Ui
             { "game", game }, { "fmm", fmm }, { "key", fmm != null && File.Exists(Find.KeyPath(fmm)) },
             { "ready", ready }, { "stale", stale }, { "tracks", tracks }, { "bg", bg },
             { "songs", Music.Ordered(st.songs.Where(s => !s.draft)).Select(SongView).ToList() },
+            { "mod", Mod.View(AutoDesc()) },
             { "job", job == null ? null : job.View() }, { "lastBuild", st.lastBuild }, { "view", st.view },
             { "presets", st.presets.Select(p => new Dictionary<string, object> { { "id", p.id }, { "name", p.name } }).ToList() }, { "active", st.activePreset } };
     }
@@ -466,6 +488,15 @@ static class Ui
         }
         catch (UserError e) { w.Json(new Dictionary<string, object> { { "error", e.Key }, { "errorArg", e.Arg } }, 400); }
         catch (Exception e) { App.Log("request " + r.Path + ": " + e); if (!w.Sent) w.Json(new Dictionary<string, object> { { "error", "crash" }, { "errorArg", e.Message } }, 500); }
+    }
+
+    // raw request body (images: the window paints a PNG and posts it as is)
+    static byte[] ReadBody(Req r)
+    {
+        if (r.Length <= 8 || r.Length > Mod.ImageMax) throw new UserError("badImage");
+        var b = new byte[r.Length]; int o = 0;
+        while (o < b.Length) { int n = r.Body.Read(b, o, b.Length - o); if (n <= 0) break; o += n; }
+        return b;
     }
 
     static string Safe(string root, string rel)
@@ -929,6 +960,43 @@ static class Ui
                     ? ((System.Collections.IEnumerable)idv).Cast<object>().Select(x => x as string).ToList() : null;
                 w.Json(Space.Clean(what, ids)); return;
             }
+            case "/api/mod/get":
+            {
+                // what a build would put into the mod: the user's own text or the automatic one, cover, screenshots.
+                // The body is read out even though it is not used: the window posts one, and leaving it unread makes
+                // the server close the connection under the client (curl shrugs, a strict client sees a reset).
+                r.JsonBody(); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/set":
+            {
+                // title / author / link / desc / customDesc / sign — empty means "use the default"
+                Mod.Set(r.JsonBody()); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/icon":
+            {
+                // raw PNG body (the window crops and scales it to 128×128); Frosty refuses a bigger icon
+                Mod.SaveIcon(ReadBody(r)); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/shot":
+            {
+                // raw PNG body; ?i=0…3 — the slot, without it the first free one. Mod Manager has exactly four
+                byte[] png = ReadBody(r);   // read first: a throw before the body is drained resets the client's connection
+                string si = r.Q["i"]; int i;
+                if (si != null && int.TryParse(si, out i)) { if (i < 0 || i >= Mod.ShotSlots) throw new UserError("modShotCount", Mod.ShotSlots.ToString()); }
+                else { i = Mod.ShotCount; if (i >= Mod.ShotSlots) throw new UserError("modShotCount", Mod.ShotSlots.ToString()); }
+                Mod.SaveShot(png, i); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/shot/del":
+            {
+                r.JsonBody();
+                int i; if (!int.TryParse(r.Q["i"], out i)) throw new UserError("modShotIndex", r.Q["i"]);
+                Mod.DelShot(i); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/reset":
+            {
+                // back to what the program wrote before any of this existed (drops the cover and the screenshots)
+                r.JsonBody(); Mod.Reset(); w.Json(Mod.View(AutoDesc())); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();
@@ -939,7 +1007,7 @@ static class Ui
                 if (noAudio > 0) throw new UserError("noAudio", noAudio.ToString());   // the freed audio has to come back first (Space.Clean "restore")
                 w.Json(StartJob("build", new Dictionary<string, object> {
                     { "game", st.gamePath }, { "fmm", st.fmmPath }, { "fingerprint", Find.Fingerprint(st.gamePath) },
-                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), "UnboundSoundtrack.fbmod") } }).View());
+                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "mod", Mod.Job() }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), "UnboundSoundtrack.fbmod") } }).View());
                 return;
             }
             case "/api/open":

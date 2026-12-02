@@ -140,6 +140,15 @@ class Preset
     public Dictionary<string, bool[]> songs = new Dictionary<string, bool[]>();    // id своей песни -> [гонки, город, low, гараж]; нет в списке = выключена
 }
 
+// сколько customizable: the mod's own title / author / description / link, a cover and up to four screenshots.
+// All empty / false = exactly what the program always wrote.
+class ModInfo
+{
+    public string title, author, desc, link;
+    public bool customDesc;      // true -> desc is used as is; false -> the automatic description is built at build time
+    public bool sign = true;     // append "Built with Unbound Soundtrack …" to whatever description is used
+}
+
 class Settings
 {
     public bool agreed, pathsOk;   // pathsOk — человек подтвердил папки игры и Mod Manager
@@ -155,6 +164,7 @@ class Settings
     public string lastBuild;
     public string browser;                         // в чем открывать окно: путь exe браузера, "default" — браузер по умолчанию, null — Edge (Ui.OpenWindow)
     public Dictionary<string, string> view;        // вид главного окна: sort / art / where / view (P2-07: localStorage окна каждый запуск новый — порт другой)
+    public ModInfo mod = new ModInfo();            // what goes into the mod itself: title / author / description / link / cover / screenshots
 
     static readonly object l = new object();
     static Settings cur;
@@ -168,6 +178,7 @@ class Settings
             if (cur.songs == null) cur.songs = new List<Song>();
             if (cur.presets == null) cur.presets = new List<Preset>();
             if (cur.skipped == null) cur.skipped = new List<string>();
+            if (cur.mod == null) cur.mod = new ModInfo();
             if (cur.presets.Count == 0) { var p = new Preset { id = "p1", name = "Main" }; cur.presets.Add(p); cur.activePreset = p.id; cur.Snapshot(p); }
             if (cur.Active == null) cur.activePreset = cur.presets[0].id;
             return cur;
