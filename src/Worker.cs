@@ -304,13 +304,27 @@ static class Worker
                 }
         am.ModifyEbx(LOGIC, logic);
 
-        // 4) мод
+        // 4) мод: what the window let the user set — title, author, link, description, cover, screenshots;
+        // anything left empty falls back to what the program always wrote
         Say("STEP writeMod");
+        var mi = job.ContainsKey("mod") ? job["mod"] as Dictionary<string, object> : null;
         var ms = new Frosty.Core.Mod.ModSettings();
-        ms.Title = "Unbound Soundtrack"; ms.Author = "Kitivski + Claude"; ms.Category = "Audio"; ms.Version = App.Version; ms.Link = "https://kotovskivan.github.io/UnboundSoundtrack/";   // Frosty Mod Manager показывает ссылку в описании мода
-        ms.Description = (job.ContainsKey("preset") ? "Profile: " + Clean((string)job["preset"]) + ". " : "") + (songs.Count > 0 ? "Own songs: " + string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title))) + ". " : "")
-            + "Tracks in races: " + nr + ", in the city: " + nf + ", in the garage: " + ng + ". Made with Unbound Soundtrack (fan-made, not affiliated with EA).";
-        ms.Icon = ModIcon();
+        ms.Title = Or(MS(mi, "title"), Mod.DefaultTitle);
+        ms.Author = Or(MS(mi, "author"), Mod.DefaultAuthor);
+        ms.Category = "Audio"; ms.Version = App.Version;
+        ms.Link = Or(MS(mi, "link"), Mod.DefaultLink);   // Frosty Mod Manager показывает ссылку в описании мода
+        string autoDesc = Mod.AutoDescription(job.ContainsKey("preset") ? Clean((string)job["preset"]) : null,
+                                              songs.Count > 0 ? string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title)).ToList()) : null, nr, nf, ng);
+        var mw = new ModInfo { customDesc = MB(mi, "customDesc", false), desc = MS(mi, "desc"), sign = MB(mi, "sign", true) };
+        ms.Description = Mod.Description(mw, autoDesc);
+        ms.Icon = ModIcon(mi);
+        var shots = Mod.Shots();
+        for (int i = 0; i < shots.Count && i < Mod.ShotSlots; i++)
+        {
+            try { ms.SetScreenshot(i, File.ReadAllBytes(shots[i])); }
+            catch (Exception e) { App.Log("mod screenshot " + shots[i] + ": " + e.Message); }   // a broken picture must not fail the build
+        }
+        App.Log("mod: title \"" + ms.Title + "\", author \"" + ms.Author + "\", description " + ms.Description.Length + " chars (" + (mw.customDesc ? "own" : "auto") + "" + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
         if (Frosty.Core.App.PluginManager == null) Frosty.Core.App.PluginManager = new Frosty.Core.PluginManager(new Lg(), (Frosty.Core.PluginManagerType)0);
@@ -608,8 +622,24 @@ static class Worker
         return Bc7.Encode(rgba, 256, 256);
     }
 
-    static byte[] ModIcon()
+    // what the window may have set for the mod (job["mod"]); nulls everywhere when it did not
+    static string MS(Dictionary<string, object> d, string k)
     {
+        object v; return d != null && d.TryGetValue(k, out v) ? v as string : null;
+    }
+    static bool MB(Dictionary<string, object> d, string k, bool def)
+    {
+        object v; return d != null && d.TryGetValue(k, out v) && v is bool ? (bool)v : def;
+    }
+    static string Or(string v, string def) { return string.IsNullOrEmpty(v) ? def : v; }
+
+    static byte[] ModIcon(Dictionary<string, object> mi)
+    {
+        string custom = MS(mi, "icon");
+        if (custom != null && File.Exists(custom))
+        {
+            try { return File.ReadAllBytes(custom); } catch (Exception e) { App.Log("mod icon: " + e.Message); }
+        }
         string p = Path.Combine(App.WebDir, "img", "modicon.png");
         if (File.Exists(p)) return File.ReadAllBytes(p);
         using (var bmp = new Bitmap(64, 64))
