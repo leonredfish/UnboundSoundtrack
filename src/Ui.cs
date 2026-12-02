@@ -977,6 +977,10 @@ static class Ui
                 // raw PNG body (the window crops and scales it to 128×128); Frosty refuses a bigger icon
                 Mod.SaveIcon(ReadBody(r)); w.Json(Mod.View(AutoDesc())); return;
             }
+            case "/api/mod/icon/del":
+            {
+                r.JsonBody(); Mod.DelIcon(); w.Json(Mod.View(AutoDesc())); return;
+            }
             case "/api/mod/shot":
             {
                 // raw PNG body; ?i=0…3 — the slot, without it the first free one. Mod Manager has exactly four
